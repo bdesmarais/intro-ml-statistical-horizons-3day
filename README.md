@@ -17,7 +17,7 @@ It is being reorganized to follow the seminar outline on the Statistical Horizon
 
 - **Day 1. Introduction to machine learning and predictive modeling:** predictive vs. explanatory
   modeling, evaluating predictive performance with held-out data and cross-validation.
-- **Day 2. Regression recap, variable selection, and regularization:** linear and logistic
+- **Day 2. Regression recap, then variable selection and regularization:** linear and logistic
   regression, flexible regression terms, best subsets, ridge and lasso.
 - **Day 3. Machine learning methods for prediction and their interpretation:** k-nearest neighbors,
   support vector machines, trees and random forests, XGBoost, interpretation.
