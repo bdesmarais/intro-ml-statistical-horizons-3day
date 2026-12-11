@@ -1,0 +1,28 @@
+# Universal lab file (labman lab-files/manifest.yaml); edit the labman copy, not this one.
+# Runs the manuscript's claim checks in strict mode, so a sentence that contradicts the
+# generated macros or the committed results turns CI red. The required status check this
+# creates is "claim-checks" (the job name). Repositories without paper/claim_checks.py pass.
+name: claim-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  claim-checks:
+    name: claim-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: claim_checks.py --strict
+        run: |
+          if [ ! -f paper/claim_checks.py ]; then
+            echo "no paper/claim_checks.py in this repository; nothing to check"
+            exit 0
+          fi
+          python paper/claim_checks.py --strict

@@ -1,0 +1,127 @@
+# Notifies the repo's collaborators through GitHub's own notification system
+# whenever agent work lands, WITH the results rendered so they can be reviewed
+# without reading source. No SMTP or secrets.  (v4, 2026-09-24)
+#  - Agents work IN PLACE on an agent-work/* branch (code, data, paper edited where
+#    they belong) and file their report as agent-work/done/<task>.md. The lab
+#    manager's runner opens the pull request itself (with gh) right after pushing,
+#    with the report as its description, so approving the PR merges the work into
+#    the project directly. This workflow waits for that PR and adds a comment
+#    linking GitHub's rendered view of every changed file. If no PR appears (a
+#    manual push), it opens one, or failing that an issue with a one-click link.
+#  - Push to the default branch that ADDS a task file (agent-work/<task>.md at the
+#    top level): opens an issue announcing the new task. Merged agent PRs (which
+#    only move tasks into done/) do not trigger an issue.
+name: Notify on agent work
+
+on:
+  push:
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  notify:
+    # (commits.*.added is an array of arrays, so a join()/contains() test on it never matches;
+    # run on agent-work branches and the default branch and let the script decide.)
+    if: >-
+      startsWith(github.ref_name, 'agent-work/') ||
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the rendered-results body
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ github.event.repository.default_branch }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          MSG: ${{ github.event.head_commit.message }}
+          WHO: ${{ github.event.head_commit.author.name }}
+          URL: ${{ github.event.head_commit.url }}
+        run: |
+          MENTIONS=$(gh api "repos/$REPO/collaborators" --jq '[.[].login] | map("@"+.) | join(" ")')
+          export MENTIONS
+          python3 - <<'PY'
+          import os, re, subprocess, urllib.parse
+          repo, branch, base = os.environ["REPO"], os.environ["BRANCH"], os.environ["BASE"]
+          before, after = os.environ["BEFORE"], os.environ["AFTER"]
+          def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout
+          if branch.startswith("agent-work/"):
+              mb = git("merge-base", f"origin/{base}", after).strip()
+              changed = git("diff", "--name-only", "--diff-filter=AMR", mb, after).split("\n")
+          else:
+              rng = [after] if set(before) == {"0"} else [before, after]
+              added = (git("show", "--name-only", "--diff-filter=A", "--pretty=", after) if len(rng) == 1
+                       else git("diff", "--name-only", "--diff-filter=A", *rng)).split("\n")
+              changed = [c for c in added if re.fullmatch(r"agent-work/[^/]+\.md", c.strip())
+                         and not c.strip().lower().endswith("readme.md")]
+              if not changed:
+                  open("skip", "w").write("no new task files")
+          changed = [c for c in changed if c.strip()]
+          blob = lambda p: f"https://github.com/{repo}/blob/{urllib.parse.quote(branch)}/{urllib.parse.quote(p)}"
+          title = os.environ["MSG"].split("\n")[0]
+          out = [f"Agent work on branch `{branch}`.", "", os.environ["MENTIONS"], "",
+                 f"Latest commit: {title}  ", f"by {os.environ['WHO']}: {os.environ['URL']}", "",
+                 "### Rendered views of every changed file",
+                 "GitHub renders Markdown, PDFs, images, notebooks, and CSVs in these links.", ""]
+          out += [f"- [{p}]({blob(p)})" for p in changed] or ["- (no added or modified files)"]
+          budget = 55000 - len("\n".join(out))
+          mds = [p for p in changed if p.lower().endswith(".md") and os.path.exists(p)]
+          # results and reports first, READMEs last, so reviewers see findings first
+          rank = lambda p: (0 if re.search(r"result|report|summary|finding", p, re.I) else 2 if "readme" in p.lower() else 1)
+          mds.sort(key=lambda p: (rank(p), p))
+          for p in mds:
+              txt = open(p, encoding="utf-8", errors="replace").read()
+              d = os.path.dirname(p)
+              # make relative image/link targets absolute so they render in the body
+              def fix(m):
+                  bang, label, tgt = m.group(1), m.group(2), m.group(3)
+                  if re.match(r"^(https?:|#|mailto:)", tgt): return m.group(0)
+                  path = os.path.normpath(os.path.join(d, tgt))
+                  u = blob(path) + ("?raw=true" if bang else "")
+                  return f"{bang}[{label}]({u})"
+              txt = re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", fix, txt)
+              sec = f"\n\n---\n\n## `{p}`\n\n{txt}"
+              if len(sec) > budget:
+                  sec = sec[:max(0, budget - 200)] + f"\n\n*(truncated; full file: [{p}]({blob(p)}))*"
+              out.append(sec); budget -= len(sec)
+              if budget <= 500: break
+          open("body.md", "w").write("\n".join(out))
+          PY
+
+      - name: Post to a pull request or issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -f skip ]; then echo "no new task files; nothing to announce"; exit 0; fi
+          if [[ "$BRANCH" == agent-work/* ]]; then
+            # The lab-manager runner opens the PR right after it pushes; give it time.
+            for i in $(seq 1 18); do
+              PR=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+              [ -n "$PR" ] && break
+              sleep 10
+            done
+            if [ -n "$PR" ]; then
+              gh pr comment "$PR" --repo "$REPO" --body-file body.md; exit 0
+            fi
+            if gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" \
+                 --title "Review agent work: $BRANCH" --body-file body.md; then
+              exit 0
+            fi
+            LINK="https://github.com/$REPO/compare/$BASE...$BRANCH?expand=1"
+            { printf 'To review and merge, open the pull request: %s\n\n' "$LINK"; cat body.md; } > issue.md
+            gh issue create --repo "$REPO" --title "Agent work ready for review: $BRANCH" --body-file issue.md
+          else
+            { printf 'A new task was added to agent-work/. The lab manager picks it up on its next run.\n\n'; cat body.md; printf '\n\n(Close this issue once you have seen it.)\n'; } > issue.md
+            gh issue create --repo "$REPO" --title "New agent-work task on $BRANCH" --body-file issue.md
+          fi
