@@ -1,12 +1,16 @@
 # Run this script once, before opening any of the day's tutorial scripts.
-# It installs every package the tutorials use, and then loads all of them,
-# so a missing package shows up here instead of partway through a tutorial.
+# It checks the R version, installs any missing package, and loads all of
+# them, so a problem shows up here instead of partway through a tutorial.
+
+if (getRversion() < "4.4.0") {
+  warning("R ", getRversion(), " is older than the recommended 4.4.0+ ",
+          "(mgcv's GAM smooths need 4.4 or newer).")
+}
 
 packages_needed <- c(
-  "abess", "class", "dplyr", "e1071", "estimatr", "GGally", "ggplot2",
-  "glmnet", "gridExtra", "haven", "kknn", "knitr", "lmtest", "mgcv",
-  "patchwork", "pROC", "PRROC", "ranger", "readxl", "rpart", "rpart.plot",
-  "sandwich", "tidyr", "xgboost"
+  "abess", "dplyr", "e1071", "ggplot2", "glmnet", "haven", "kknn",
+  "lmtest", "mgcv", "pROC", "PRROC", "ranger", "readxl", "rpart",
+  "rpart.plot", "sandwich", "splines", "xgboost"
 )
 
 missing_packages <- packages_needed[!sapply(packages_needed, requireNamespace, quietly = TRUE)]
@@ -15,3 +19,5 @@ if (length(missing_packages) > 0) {
 }
 
 invisible(sapply(packages_needed, library, character.only = TRUE))
+
+cat(sprintf("R %s, %d packages loaded. Setup OK.\n", getRversion(), length(packages_needed)))

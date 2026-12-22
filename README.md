@@ -14,19 +14,21 @@ GitHub account or any familiarity with this repository.
 This repository follows the seminar outline on the Statistical Horizons page, one folder per day
 under `slides/` and `tutorials/`:
 
-- **Day 1. Introduction to machine learning and predictive modeling:** predictive vs. explanatory
-  modeling, evaluating predictive performance with held-out data and cross-validation.
-- **Day 2. Regression recap, then variable selection and regularization:** a logistic regression
-  recap and flexible regression terms (splines and GAMs) in the first half, best subsets and
-  regularization (ridge, lasso, elastic net) in the second half.
+- **Day 1. Introduction to machine learning and predictive modeling:** a short R and regression
+  warm-up, then predictive vs. explanatory modeling and evaluating predictive performance with
+  held-out data and cross-validation.
+- **Day 2. Regularization, then flexible regression terms:** best subsets and regularization
+  (ridge, lasso, elastic net) in the first half, splines and GAMs in the second half.
 - **Day 3. Machine learning methods for prediction and their interpretation:** k-nearest neighbors,
   support vector machines, trees and random forests, XGBoost, and interpretation.
 
 Each day's slide deck is a single PDF in `slides/`. Each day's hands-on tutorials are plain R
 scripts (`.R`) under `tutorials/<day>/<tutorial>/`, with the explanations kept as comments so a
-script runs line by line in RStudio with no knitting step. Install the packages first by running
-`tutorials/packages_needed.R`; it installs anything missing and loads every package the tutorials
-use.
+script runs line by line in RStudio with no knitting step. Open
+`intro-ml-statistical-horizons-3day.Rproj` in RStudio so every script's working directory is the
+repository root, or at least `cd` there before running one. Install the packages first by running
+`tutorials/packages_needed.R`; it installs anything missing, loads every package the tutorials
+use, and checks the R version (4.4 or newer; mgcv's GAM smooths need it).
 
 ```
 slides/
@@ -36,18 +38,23 @@ slides/
 tutorials/
   packages_needed.R
   day1_intro_and_evaluation/
+    r_and_regression_warmup/
     gerber_green_larimer_turnout/
     desposato_wang_wu_trust/
   day2_regression_and_regularization/
-    kim_fdi_networks/
-    elaissaoui_student_grades/
-    turnout_state/
     castelli_froio_farright_media/
+    kim_fdi_networks/
+    turnout_state/            # extra
+    elaissaoui_student_grades/  # extra
   day3_learners_and_interpretation/
     gibler_braithwaite/
     lyon_malik_policing/
-    turcotte_covid_severity/
+    turcotte_covid_severity/  # extra
 ```
+
+Each day has one core script per half day. A script's header says `CORE` or `EXTRA (optional)`;
+the extras are not needed to follow the slides and are there for participants who want more
+practice with the same method on a different application.
 
 ## Data
 
@@ -58,6 +65,10 @@ for running a script offline from the downloaded zip.
 
 ## The downloadable zip
 
-`ml-statistical-horizons-3day-materials.zip`, at the top of this repository, holds everything a
-participant needs: the three slide PDFs and every tutorial script with its data. Run
-`tools/make_zip.sh` to rebuild it after any change to `slides/` or `tutorials/`.
+`ml-statistical-horizons-3day-materials.zip` holds everything a participant needs: the three slide
+PDFs and every tutorial script with its data. It is too large to push to the repository reliably,
+so it is hosted as a release asset instead:
+https://github.com/bdesmarais/intro-ml-statistical-horizons-3day/releases/download/materials-jan2027/ml-statistical-horizons-3day-materials.zip.
+Run `tools/make_zip.sh` to rebuild it after any change to `slides/` or `tutorials/`, then upload
+the new file with `gh release upload materials-jan2027 ml-statistical-horizons-3day-materials.zip
+--clobber` so the release and the course page match `main`.

@@ -1,0 +1,54 @@
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Loading required package: zoo
+
+Attaching package: ‘zoo’
+
+The following objects are masked from ‘package:base’:
+
+    as.Date, as.Date.numeric
+
+Loading required package: Matrix
+Loaded glmnet 4.1-10
+
+Attaching package: ‘ggplot2’
+
+The following object is masked from ‘package:e1071’:
+
+    element
+
+Analysis sample: 651 respondents (61 PSUs)
+Share at floor (1): 40%, mean trust: 2.38
+Mean trust: Sindhi 2.96, Muhajir 2.24, Pashtun 2.75
+                     Term Published_b Reproduced_b Published_SE Reproduced_SE
+(Intercept)   (Intercept)       3.848        3.848        0.356         0.356
+under30           under30      -0.554       -0.554        0.103         0.103
+non_sindhi     non_sindhi      -0.777       -0.777        0.172         0.172
+education       education       0.023        0.023        0.057         0.057
+years_lived   years_lived      -0.013       -0.013        0.007         0.007
+total_crimes total_crimes      -0.004       -0.004        0.075         0.075
+male                 male      -0.649       -0.649        0.268         0.268
+Training rows: 488, test rows: 163
+           Model     RMSE        R2
+10   k-NN (k=17) 1.035880 0.2542175
+6  Random forest 1.045300 0.2405906
+7        XGBoost 1.068390 0.2066715
+9   SVM (linear) 1.081674 0.1868203
+2            OLS 1.087318 0.1783118
+8      SVM (RBF) 1.091902 0.1713691
+3          Ridge 1.092829 0.1699614
+4          Lasso 1.096385 0.1645519
+5           Tree 1.108392 0.1461529
+1    Null (mean) 1.234378        NA
+Random forest vs. OLS: RMSE change -3.9%, R2 0.178 vs. 0.241
+
+Runtime (Rscript, fresh session): 8 s

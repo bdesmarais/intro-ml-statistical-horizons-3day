@@ -1,0 +1,50 @@
+Loading required package: Matrix
+Loaded glmnet 4.1-10
+
+ Thank you for using abess! To acknowledge our work, please cite the package:
+
+ Zhu J, Wang X, Hu L, Huang J, Jiang K, Zhang Y, Lin S, Zhu J (2022). 'abess: A Fast Best Subset Selection Library in Python and R.' Journal of Machine Learning Research, 23(202), 1-7. https://www.jmlr.org/papers/v23/21-1060.html.
+Type 'citation("pROC")' for a citation.
+
+Attaching package: ‘pROC’
+
+The following objects are masked from ‘package:stats’:
+
+    cov, smooth, var
+
+Full release: 5972 events. Complete-case N: 3495. Predictors: 21.
+Base rate (events covered): 0.126
+                     Term Published Reproduced
+immigration   immigration    0.6347     0.6347
+size4               size4    1.0232     1.0232
+repertoire32 repertoire32    0.7389     0.7389
+ctrmob1           ctrmob1    1.5450     1.5450
+dos_ban           dos_ban   -0.7799    -0.7799
+orgage             orgage   -0.0757    -0.0757
+(Intercept)   (Intercept)   -1.5017    -1.5017
+      Penalty # nonzero at lambda.1se
+1       Ridge                      26
+2       Lasso                       7
+3 Elastic net                       9
+abess support: 8 predictors (immigration, size4, repertoire32, repertoire33, ctrmob1, mediasyst4, orgage, mobfreq6)
+Lasso (lambda.1se) support: 7 predictors
+                  Model       AUC    PR_AUC
+Logit             Logit 0.7774652 0.3290207
+Ridge             Ridge 0.7692120 0.3346320
+abess             abess 0.7620700 0.3403144
+Lasso             Lasso 0.7604342 0.3441652
+Elastic net Elastic net 0.7587861 0.3427500
+Base rate (PR-AUC no-skill floor): 0.126
+B = 15 live bootstrap: 59.3 sec
+        Model Mean_dAUC          dAUC_CI Mean_dPRAUC        dPRAUC_CI
+1       Ridge    -0.002 [-0.012, +0.011]       0.005 [-0.010, +0.022]
+2       Lasso    -0.006 [-0.022, +0.011]       0.018 [+0.001, +0.032]
+3 Elastic net    -0.006 [-0.021, +0.008]       0.017 [+0.005, +0.026]
+4       abess    -0.002 [-0.011, +0.005]       0.005 [-0.007, +0.019]
+        Model Mean_dAUC          dAUC_CI Mean_dPRAUC        dPRAUC_CI
+1       Ridge    -0.002 [-0.013, +0.012]       0.018 [-0.002, +0.036]
+2       Lasso    -0.003 [-0.029, +0.019]       0.034 [+0.010, +0.057]
+3 Elastic net    -0.001 [-0.023, +0.016]       0.033 [+0.011, +0.056]
+4       abess    -0.001 [-0.012, +0.010]       0.003 [-0.009, +0.023]
+
+Runtime (Rscript, fresh session): 79 s
