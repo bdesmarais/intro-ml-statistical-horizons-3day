@@ -1,0 +1,23 @@
+Loading required package: nlme
+This is mgcv 1.9-4. For overview type '?mgcv'.
+Students: 395. G3 range 0-20, mean 10.42, 10% at zero.
+                     Term Published Reproduced
+(Intercept)   (Intercept)   17.7935    17.7935
+Medu                 Medu    0.8627     0.8627
+goout               goout   -0.5603    -0.5603
+romanticyes   romanticyes   -1.2458    -1.2458
+age                   age   -0.4423    -0.4423
+schoolsupyes schoolsupyes   -1.6562    -1.6562
+N = 395, R^2 = 0.109
+GAM smooth of absences: edf = 5.48 (a line would be 1), p = 0.00011
+                        Model Train_CV_RMSE
+Linear                 Linear         4.460
+Polynomial (3) Polynomial (3)         4.416
+GAM                       GAM         4.349
+                        Model Test_RMSE
+GAM                       GAM     4.033
+Linear                 Linear     4.204
+Polynomial (3) Polynomial (3)     4.847
+GAM vs. linear, held-out RMSE change: -4.1%
+
+Runtime (Rscript, fresh session): 2 s

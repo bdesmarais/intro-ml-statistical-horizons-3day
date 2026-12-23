@@ -1,0 +1,28 @@
+Respondents: 1208 
+Median 8, mean 7.55, at ceiling (10): 24.7%
+Mean trust: post-cohort (T=0) 7.74, Tiananmen cohort (T=1) 7.02
+        T Education       CCP   GovtJob   Income2  marriage 
+     1.02      1.06      1.10      1.12      1.08      1.02 
+                Estimate    SE
+Central gov.      -0.511 0.151
+Provincial gov.   -0.351 0.162
+Local gov.        -0.248 0.182
+         Term Published Reproduced
+1 (Intercept)     7.559      7.559
+2           T    -0.511     -0.511
+3   Education    -0.610     -0.610
+4         CCP     0.365      0.364
+5     GovtJob     0.583      0.583
+6     Income2    -0.091     -0.091
+7    marriage     0.847      0.847
+In-sample RMSE (all 1208 rows): 2.275, R^2: 0.090
+Train RMSE 2.298, held-out test RMSE 2.228 (test came out easier on this draw, which single splits can do)
+10-fold CV RMSE (OLS): 2.292
+                       Model  RMSE     R2
+1      Naive baseline (mean) 2.387 -0.002
+2      OLS (reproduced spec) 2.292  0.077
+3 Poly OLS (income degree 3) 2.283  0.084
+Grid search (10 configurations). Best: Income2, degree 3, CV RMSE 2.275
+Random search (15 configurations). Best: Income2, degree 3, CV RMSE 2.275
+
+Runtime (Rscript, fresh session): 2 s

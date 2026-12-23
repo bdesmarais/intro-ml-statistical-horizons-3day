@@ -1,0 +1,22 @@
+Loading required package: Matrix
+Loaded glmnet 4.1-10
+Loading required package: rlang
+Disputes: 20263. Fatal: 263 (1.3%). Accuracy of 'always non-fatal': 98.7%
+Fatal-rate ratio, contiguous vs. non-contiguous: 75x
+           peaceyears spline1 spline2 spline3
+peaceyears       1.00   -0.96   -0.95   -0.94
+spline1         -0.96    1.00    1.00    1.00
+spline2         -0.95    1.00    1.00    1.00
+spline3         -0.94    1.00    1.00    1.00
+                     Term Published Reproduced
+contig             contig    3.5400      3.543
+terr500k10yr terr500k10yr    0.1760      0.176
+interaction4 interaction4    0.0115      0.012
+lowdem             lowdem   -0.0690     -0.069
+peaceyears     peaceyears   -0.2460     -0.246
+(Intercept)   (Intercept)   -6.3000     -6.298
+     Logit      Ridge      Lasso ElasticNet         RF    XGBoost 
+     0.436      0.407      0.431      0.417      0.516      0.531 
+Best ML gain over the logistic regression on the held-out test set: +0.095 AUC-PR
+
+Runtime (Rscript, fresh session): 94 s

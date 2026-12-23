@@ -1,0 +1,40 @@
+Loading required package: Matrix
+Loaded glmnet 4.1-10
+
+Attaching package: ‘e1071’
+
+The following object is masked from ‘package:ggplot2’:
+
+    element
+
+Type 'citation("pROC")' for a citation.
+
+Attaching package: ‘pROC’
+
+The following objects are masked from ‘package:stats’:
+
+    cov, smooth, var
+
+Analysis n = 111, severe events = 43 (38.7%)
+    Term Pub_OR Repro_OR
+1    o2L  1.208    1.208
+2 sputum  6.734    6.734
+3   iddm 11.873   11.873
+4    ckd  4.793    4.793
+Training rows: 78, test rows: 33
+CV-chosen SVM-RBF: cost 1.00, gamma 0.20. SVM-linear: cost 0.25
+                    Model   ROC_AUC    PR_AUC
+XGBoost           XGBoost 0.9192308 0.8621971
+Ridge               Ridge 0.9173077 0.8974289
+Logistic         Logistic 0.9096154 0.8944681
+Lasso               Lasso 0.9096154 0.8944681
+Tree                 Tree 0.9000000 0.8508218
+SVM-RBF           SVM-RBF 0.8903846 0.8573162
+RandomForest RandomForest 0.8788462 0.7666157
+kNN                   kNN 0.8326923 0.7400932
+SVM-linear     SVM-linear 0.8288462 0.8209203
+Logistic baseline is 0.010 ROC-AUC behind the best model, on a 33-patient test set.
+Importance order (highest first): o2L > iddm > ckd > temp > sputum 
+Predictor with the largest mean |SHAP| contribution: temp 
+
+Runtime (Rscript, fresh session): 3 s
