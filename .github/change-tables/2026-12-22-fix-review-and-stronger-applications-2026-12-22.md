@@ -1,6 +1,6 @@
 # PR change table
 
-<!-- lab-change-table-v2 {"base": "082a4f2c4c72d8ebd40e8927c2049580bdde76df", "diff_sha256": "9d0cb139fdbd5845ad8dd8540afded75d1322af4cb1283b21044ab1238170736"} -->
+<!-- lab-change-table-v2 {"base": "214d6fa3e8172efd6fae12bc52773c1375140fd5", "diff_sha256": "9d0cb139fdbd5845ad8dd8540afded75d1322af4cb1283b21044ab1238170736"} -->
 
 Additions use new-file line numbers; deletions use old-file line numbers. Binary and metadata rows describe whole-file changes.
 
