@@ -66,11 +66,11 @@ cat(sprintf("N = %d, R^2 = %.3f\n", nrow(dat), summary(fit_ols)$r.squared))
 # ---- Flexible mean functions for absences ----
 # We hold Medu, goout, romantic, age, and schoolsup linear and vary only
 # how absences enters: the model's implicit linear term, a cubic
-# polynomial, and a GAM penalized smooth s(absences) (its wiggliness
-# chosen by REML, not by us). We use a GAM smooth rather than ns()/bs()
-# here: this predictor's heavy mass of repeated zeros collides with
-# ns()'s automatic knot placement and triggers a boundary-knot warning,
-# which the penalized smooth avoids.
+# polynomial, and a GAM penalized smooth s(absences), with its wiggliness
+# chosen by REML. We use a GAM smooth here instead of ns()/bs(): this
+# predictor's heavy mass of repeated zeros collides with ns()'s automatic
+# knot placement and triggers a boundary-knot warning, which the
+# penalized smooth avoids.
 rmse <- function(y, yhat) sqrt(mean((y - yhat)^2))
 fit_lin  <- lm(G3 ~ absences + Medu + goout + romantic + age + schoolsup, data = dat)
 fit_poly <- lm(G3 ~ poly(absences, 3) + Medu + goout + romantic + age + schoolsup, data = dat)
@@ -145,9 +145,9 @@ cat(sprintf("GAM vs. linear, held-out RMSE change: %+.1f%%\n",
 # ---- Takeaway ----
 # The published OLS reproduces exactly, but the GAM shows the absences
 # effect genuinely curves (edf printed above, well past a straight line),
-# which a close look at the fitted-curve plot confirms. Read the held-out
-# RMSE comparison above for whether that curvature also pays off in
-# prediction, not just in-sample fit.
+# which the fitted-curve plot confirms. The held-out RMSE comparison
+# above says whether that curvature also pays off out of sample, beyond
+# the in-sample fit alone.
 
 # ---- Independent exercises ----
 

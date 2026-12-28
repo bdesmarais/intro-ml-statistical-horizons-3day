@@ -67,7 +67,7 @@ cat(sprintf("Analysis sample: %d respondents (%d PSUs)\n", N, nlevels(droplevels
 cat(sprintf("Share at floor (1): %.0f%%, mean trust: %.2f\n",
             100 * mean(ml_dat$police_trust == 1), mean(ml_dat$police_trust)))
 
-# The paper's headline ethnicity gap is visible in the raw means, and
+# The paper's main ethnicity gap is visible in the raw means below, and
 # years lived at the current residence shows a non-monotone pattern
 # against trust that a straight-line OLS slope cannot capture.
 eth_means <- tapply(ml_dat$police_trust, ml$ethnicity, mean)
@@ -238,13 +238,13 @@ ggplot(plt, aes(Model, RMSE)) +
   labs(x = NULL, y = "Test-set RMSE (dashed = OLS)") +
   theme_minimal(base_size = 10)
 # k-NN and the random forest, the two most local learners, beat the
-# reproduced OLS by the widest margin; boosting and the linear SVM also
-# edge past it, while the single tree and the RBF-kernel SVM land below
-# it. Ridge and lasso land close to OLS: with six weakly collinear
-# predictors there is little for a penalty to buy, so any gain has to
-# come from functional form, which is where the local and ensemble
-# learners have an edge: curvature, notably in years_lived, that the
-# additive linear model assumes away.
+# reproduced OLS's RMSE by the widest margin; boosting and the linear SVM
+# also edge past that RMSE, while the single tree and the RBF-kernel SVM
+# land below OLS. Ridge and lasso land close to OLS: with six weakly
+# collinear predictors there is little for a penalty to buy, so any gain
+# has to come from functional form. That is where the local and ensemble
+# learners have an edge: curvature in predictors such as years_lived that
+# the additive linear model assumes away.
 
 # ---- Interpretation: permutation importance, partial dependence, SHAP ----
 imp <- sort(rf$variable.importance, decreasing = TRUE)
@@ -265,12 +265,13 @@ p2 <- ggplot(pd_df, aes(years_lived, yhat)) +
   theme_minimal(base_size = 10)
 print(p1); print(p2)
 # The random forest leans heavily on years_lived and male, reordering the
-# OLS story (which ranks under30 and non_sindhi largest). years_lived
-# enters OLS as a small, borderline-significant slope, but its partial
-# dependence rises over the first several years of residence, peaks
-# around 7-8 years, then declines with a dip around 18-20 years before
-# flattening. That shape, not a monotone decline, is what the additive
-# linear model misses and what the ensembles use to edge past OLS.
+# OLS story, which ranks under30 and non_sindhi largest. OLS enters
+# years_lived as a single slope of -0.013 (SE 0.007), but its partial
+# dependence instead rises over the first several years of residence,
+# peaks around 7-8 years, then declines with a dip around 18-20 years
+# before flattening. The additive linear model has no way to represent
+# that rise-then-decline shape, and it is what the ensembles use to edge
+# past OLS.
 
 shap <- predict(xgb_fit, dtrain, predcontrib = TRUE)
 shap <- shap[, colnames(Xtr)]
@@ -300,12 +301,12 @@ print(p3); print(p4)
 
 # ---- Takeaway ----
 # The published OLS reproduces exactly, and the ethnicity, age, and sex
-# gaps it reports hold up. But k-NN and the random forest beat it on
-# held-out RMSE, and the gain traces to years_lived:
-# its effect on trust rises, peaks near 7-8 years of residence, and
-# declines with a dip around 18-20 years, a shape no additive linear
-# term can represent, and one that both partial dependence and SHAP
-# recover the same way.
+# gaps the paper reports hold up. k-NN and the random forest nonetheless
+# beat OLS on held-out RMSE, and the gain traces to years_lived: its
+# effect on trust rises, peaks near 7-8 years of residence, and declines
+# with a dip around 18-20 years. OLS has no additive linear term that can
+# represent that shape, and both partial dependence and SHAP recover it
+# the same way.
 
 # ---- Independent exercises (each about 10 minutes) ----
 

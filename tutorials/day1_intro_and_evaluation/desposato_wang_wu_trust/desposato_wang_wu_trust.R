@@ -50,8 +50,8 @@ cat(sprintf("Median %.0f, mean %.2f, at ceiling (10): %.1f%%\n",
             median(eda$TrustCent), mean(eda$TrustCent),
             100 * mean(eda$TrustCent == 10)))
 
-# The headline predictor is T: the paper claims the Tiananmen cohort
-# reports lower central-government trust.
+# The main predictor is T: the paper claims the Tiananmen cohort reports
+# lower central-government trust.
 grp <- tapply(eda$TrustCent, eda$T, mean)
 cat(sprintf("Mean trust: post-cohort (T=0) %.2f, Tiananmen cohort (T=1) %.2f\n",
             grp["0"], grp["1"]))
@@ -106,8 +106,9 @@ r2   <- function(truth, pred) 1 - sum((truth - pred)^2) / sum((truth - mean(trut
 # In-sample error: fit and score on the same rows. This is optimistic by
 # construction, since the model has already seen every answer.
 m_full <- lm(form_cent, d)
+insample_rmse <- rmse(d$TrustCent, predict(m_full))
 cat(sprintf("In-sample RMSE (all %d rows): %.3f, R^2: %.3f\n",
-            n, rmse(d$TrustCent, predict(m_full)), summary(m_full)$r.squared))
+            n, insample_rmse, summary(m_full)$r.squared))
 
 # ---- A single train/test split ----
 tr_idx <- sample(n, round(0.70 * n))
@@ -134,9 +135,10 @@ for (k in 1:k_folds) {
   cv_ols_pred[tei] <- predict(fit, d[tei, ])
 }
 cv_rmse_ols <- rmse(d$TrustCent, cv_ols_pred)
-cat(sprintf("10-fold CV RMSE (OLS): %.3f\n", cv_rmse_ols))
-# Compare this to the in-sample RMSE above: the gap is small, because a
-# six-predictor linear model has little capacity to overfit.
+cat(sprintf("10-fold CV RMSE (OLS): %.3f, vs. in-sample RMSE %.3f (gap %.3f)\n",
+            cv_rmse_ols, insample_rmse, cv_rmse_ols - insample_rmse))
+# A six-predictor linear model has little capacity to overfit, which is
+# why that gap is close to zero.
 
 # ---- Bias-variance: a validation curve in income's polynomial degree ----
 # Income2 is the only appreciably continuous predictor. We replace its
@@ -176,6 +178,32 @@ ggplot() +
 # always fits the training rows at least as well; CV RMSE instead traces a
 # U-shape and is minimized at the degree marked above.
 
+# The RMSE curve above says which degree predicts best. To see what each
+# degree's fitted relationship looks like, we plot predicted trust across
+# the range of income at degree 1 and at the CV-chosen degree, holding the
+# other five predictors at their sample means.
+income_grid <- seq(min(d$Income2), max(d$Income2), length.out = 100)
+ref_others  <- lapply(d[setdiff(predictors, "Income2")], mean)
+income_curves <- do.call(rbind, lapply(c(1, best_deg), function(p) {
+  fit <- lm(poly_form(p), d)
+  newdat <- cbind(Income2 = income_grid, as.data.frame(ref_others))
+  data.frame(Income2 = income_grid, fit = predict(fit, newdat),
+             degree = sprintf("Degree %d", p))
+}))
+ggplot() +
+  geom_point(data = d, aes(Income2, TrustCent), alpha = 0.08) +
+  geom_line(data = income_curves, aes(Income2, fit, colour = degree, linetype = degree),
+            linewidth = 0.9) +
+  labs(x = "Income2", y = "Predicted trust in central government",
+       colour = NULL, linetype = NULL) +
+  theme_minimal(base_size = 11) + theme(legend.position = "top")
+# The two fitted lines sit close together across most of the income
+# range; the CV-chosen degree bends away from the straight degree-1 line
+# only in the tails, where it dips below the linear fit at the highest
+# incomes. That near-overlap matches the RMSE table above, where the
+# polynomial only edges past the linear OLS row: income's relationship
+# with trust is close to linear over the range most respondents occupy.
+
 # ---- Metrics vs. a naive baseline ----
 base_pred <- numeric(n); poly_pred <- numeric(n)
 for (k in 1:k_folds) {
@@ -191,10 +219,11 @@ data.frame(
   R2   = round(c(r2(d$TrustCent, base_pred), r2(d$TrustCent, cv_ols_pred),
                  r2(d$TrustCent, poly_pred)), 3))
 # The baseline's R^2 is 0 by construction. OLS and the CV-best polynomial
-# both beat it, but only modestly, and the polynomial barely improves on
-# the plain linear fit: six mostly-categorical predictors carry a small,
-# largely linear signal, which is also why the paper's OLS inference is
-# trustworthy (little room to overfit).
+# both beat it, by the R^2 margins printed above, and the polynomial's row
+# barely moves past the plain OLS row: six mostly-categorical predictors
+# carry a largely linear signal. That low ceiling on nonlinearity is also
+# why the paper's OLS inference is trustworthy: there is little room to
+# overfit.
 
 # ---- Hyperparameters: grid and random search ----
 # A parameter (the OLS coefficients) is learned by fitting; a
@@ -241,12 +270,12 @@ cat(sprintf("Random search (%d configurations). Best: %s, degree %d, CV RMSE %.3
 # degree that unlocks hidden predictive power here.
 
 # ---- Takeaway ----
-# The paper's OLS model is not just an explanatory device: after honest
-# cross-validation it is a competitive predictor, tying the CV-best
-# polynomial model and beating the mean baseline by a modest margin. The
-# gap between in-sample and CV error is small because a six-variable,
-# near-linear model has little room to overfit, which is also why the
-# paper's explanatory inference holds up.
+# The paper's OLS model also holds up as a predictor: after honest
+# cross-validation it ties the CV-best polynomial model and beats the
+# mean baseline by the R^2 margin printed above. The gap between
+# in-sample and CV error, also printed above, stays close to zero because
+# a six-variable, near-linear model has little room to overfit. That same
+# property is why the paper's explanatory inference holds up.
 
 # ---- Independent exercises (each about 10 minutes) ----
 
@@ -254,7 +283,7 @@ cat(sprintf("Random search (%d configurations). Best: %s, degree %d, CV RMSE %.3
 #    (reuse the 10-fold loop above with an edited formula) and compare its
 #    out-of-fold RMSE with cv_rmse_ols.
 
-# 2. The headline variable alone. Add a TrustCent ~ T model to the same
+# 2. The main variable alone. Add a TrustCent ~ T model to the same
 #    comparison. How much of the six-variable model's edge over the
 #    baseline does the Tiananmen-cohort indicator deliver by itself?
 

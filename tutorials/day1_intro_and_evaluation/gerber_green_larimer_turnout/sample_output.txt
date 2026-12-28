@@ -33,6 +33,7 @@ treat             2. Treatment only     0.6221  0.529
 hist              3. + Vote history     0.5848  0.664
 full  4. Full (+ age, sex, hh size)     0.5813  0.671
 CV-minimum degree: 6; one-SE degree: 2
+Degree 6 predicted P(vote) above age 85: 0.15 to 0.85
   degree Test_LogLoss Test_AUC
 1      1      0.58025  0.67201
 2      2      0.57963  0.67273
@@ -43,8 +44,8 @@ Predicted     0     1
         0 66622 26671
         1  4132  5861
 At threshold 0.5: precision 0.587, recall 0.180, F1 0.276
+Precision-recall AUC: 0.481 (PRROC::pr.curve gives 0.481; no-skill baseline = base rate 0.315)
 Precision among the top 5% of ranked prospects: 65%
-Precision-recall AUC: 0.481 (no-skill baseline = base rate 0.315)
                 Model  Brier
 1            Baseline 0.2158
 2      Treatment only 0.2151

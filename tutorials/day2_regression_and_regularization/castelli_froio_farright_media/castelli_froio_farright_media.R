@@ -134,9 +134,10 @@ nz <- function(fit) sum(coef(fit, s = "lambda.1se") != 0) - 1
 data.frame(Penalty = c("Ridge", "Lasso", "Elastic net"),
            `# nonzero at lambda.1se` = c(nz(cv_ridge), nz(cv_lasso), nz(cv_enet)),
            check.names = FALSE)
-# Ridge, by construction, keeps all 26 columns. Lasso and elastic net
-# collapse to a small fraction of that at lambda.1se: real selection, not
-# just shrinkage.
+# Ridge, by construction, keeps all 26 columns. The counts above show
+# lasso and elastic net dropping most of them at lambda.1se: real
+# selection, every dropped coefficient set exactly to zero, over and
+# above the shrinkage all three penalties apply.
 
 # Standardized |coefficient| from the lasso recovers which predictors
 # carry the signal.
@@ -203,8 +204,9 @@ cat(sprintf("Base rate (PR-AUC no-skill floor): %.3f\n", mean(yte)))
 # reach the same predictive frontier with a fraction of the predictors.
 
 # ---- Are the selection gains real? Bootstrapping the training fit ----
-# A single split cannot say whether the tiny accuracy gaps above are
-# signal or noise. We fix the train/test partition from above once (so
+# A single split cannot say whether the AUC/PR-AUC gaps in the table
+# above are signal or noise. We fix the train/test partition from above
+# once (so
 # the test set never contains a resampled copy of a training row) and
 # bootstrap-resample only the training rows, B times, refitting every
 # penalized model on each resample and scoring on the one fixed test set.
@@ -261,22 +263,25 @@ if (!file.exists(boot500_path)) {
   boot500_path <- "tutorials/day2_regression_and_regularization/castelli_froio_farright_media/data/castelli_bootstrap_b500.csv"
 }
 boot500 <- read.csv(boot500_path)
+cat("Precomputed bootstrap: B = 500\n")
 boot500
-# Both runs point the same way: positive = penalized/selected model beats
-# the logit. Read the intervals above; where one excludes zero, that gap
-# is real, small as it is, and the live B = 15 run should agree in sign
-# with the precomputed B = 500 run even though it is noisier.
+# Both runs point the same way: positive means the penalized or selected
+# model beats the logit. In the precomputed B = 500 run, the lasso and
+# elastic-net PR-AUC intervals both exclude zero (lasso [+0.010, +0.057],
+# elastic net [+0.011, +0.056]), so that gain holds up under resampling.
+# The live B = 15 run is noisier, but should agree with the precomputed
+# run in sign.
 
 # ---- Takeaway ----
 # The published logit reproduces exactly, and its story holds up:
-# coverage tracks conflict and spectacle (counter-mobilization, large
-# capital protests), not organizational routine. Regularization and
+# coverage tracks conflict and spectacle, counter-mobilization and large
+# capital protests, over organizational routine. Regularization and
 # best-subset selection do not improve on that logit's held-out accuracy,
-# because the signal is low-dimensional, but they do change which
+# because the signal is low-dimensional. What they change is which
 # predictors the model says matter: from 26 columns down to a handful
 # that lasso and abess agree on, with accuracy unchanged and confirmed
-# stable by the bootstrap. That is the lesson this application teaches:
-# selection buys parsimony and stability, not always accuracy.
+# stable by the bootstrap. Selection buys parsimony and stability in this
+# application; it does not buy accuracy.
 
 # ---- Independent exercises (each about 10 minutes) ----
 

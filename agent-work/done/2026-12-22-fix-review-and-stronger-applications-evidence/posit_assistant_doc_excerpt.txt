@@ -1,0 +1,16 @@
+Source: https://docs.posit.co/ide/user/ide/guide/tools/posit-ai.html
+Fetched: 2026-12-28
+
+Verbatim excerpt relevant to README.md's "Posit Assistant in RStudio (optional)" section:
+
+"Posit Assistant is available for RStudio Desktop or Server 2026.04.0 and later."
+
+"Posit Workbench disables Posit Assistant by default, but an administrator can enable it."
+
+On enabling: click the "Posit Assistant" button on the toolbar to display the "Posit Assistant"
+pane, then click "Install Posit Assistant" to download the add-in.
+
+On provider selection: click "Configure provider" to choose. Options include "Posit AI Pass"
+(a subscription service that provides access to open weight and commercial models through a
+single account) or "Other providers" (direct connections to providers such as Anthropic,
+OpenAI, Google Gemini, and Amazon Bedrock, among others, entering each provider's credentials).

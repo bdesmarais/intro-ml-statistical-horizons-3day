@@ -35,16 +35,17 @@ abess             abess 0.7620700 0.3403144
 Lasso             Lasso 0.7604342 0.3441652
 Elastic net Elastic net 0.7587861 0.3427500
 Base rate (PR-AUC no-skill floor): 0.126
-B = 15 live bootstrap: 59.3 sec
+B = 15 live bootstrap: 59.8 sec
         Model Mean_dAUC          dAUC_CI Mean_dPRAUC        dPRAUC_CI
-1       Ridge    -0.002 [-0.012, +0.011]       0.005 [-0.010, +0.022]
-2       Lasso    -0.006 [-0.022, +0.011]       0.018 [+0.001, +0.032]
-3 Elastic net    -0.006 [-0.021, +0.008]       0.017 [+0.005, +0.026]
-4       abess    -0.002 [-0.011, +0.005]       0.005 [-0.007, +0.019]
+1       Ridge    -0.002 [-0.010, +0.005]       0.004 [-0.017, +0.018]
+2       Lasso    -0.011 [-0.029, +0.005]       0.013 [-0.002, +0.031]
+3 Elastic net    -0.007 [-0.025, +0.006]       0.014 [-0.000, +0.028]
+4       abess    -0.001 [-0.010, +0.009]       0.006 [-0.003, +0.022]
+Precomputed bootstrap: B = 500
         Model Mean_dAUC          dAUC_CI Mean_dPRAUC        dPRAUC_CI
 1       Ridge    -0.002 [-0.013, +0.012]       0.018 [-0.002, +0.036]
 2       Lasso    -0.003 [-0.029, +0.019]       0.034 [+0.010, +0.057]
 3 Elastic net    -0.001 [-0.023, +0.016]       0.033 [+0.011, +0.056]
 4       abess    -0.001 [-0.012, +0.010]       0.003 [-0.009, +0.023]
 
-Runtime (Rscript, fresh session): 79 s
+Runtime (Rscript, fresh session): 81 s

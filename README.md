@@ -63,6 +63,18 @@ raw-GitHub URL from this repository, so they run from any folder (including Posi
 as you are online. Each data-read line has a commented-out local alternative directly below it,
 for running a script offline from the downloaded zip.
 
+## Posit Assistant in RStudio (optional)
+
+Posit Assistant is an AI coding assistant available as a downloadable extension for RStudio.
+Using it is optional and separate from the tutorials themselves. It needs RStudio Desktop or
+Server 2026.04.0 or later. To turn it on, click the "Posit Assistant" button on the RStudio
+toolbar, then click "Install Posit Assistant." Before chatting, configure a model provider from
+the gear menu in the Posit Assistant pane: sign in to Posit AI Pass for shared access to a set of
+models through one account, or choose "Other providers" to connect directly to a provider such as
+Anthropic, OpenAI, Google Gemini, or Amazon Bedrock with that provider's own API key. Change the
+provider or model later from the same gear menu. Full setup and configuration details are in
+Posit's documentation: https://docs.posit.co/ide/user/ide/guide/tools/posit-ai.html.
+
 ## The downloadable zip
 
 `ml-statistical-horizons-3day-materials.zip` holds everything a participant needs: the three slide

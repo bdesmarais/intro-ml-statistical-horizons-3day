@@ -57,7 +57,7 @@ cat(sprintf("Share of firms with FDIProjects_Amount exactly zero: %.0f%%\n",
             100 * mean(md$FDIProjects_Amount == 0)))
 
 # Firm size is the one strongly associated continuous predictor, and the
-# scatter curves rather than rising in a straight line.
+# scatter curves instead of rising in a straight line.
 ggplot(md, aes(Firm_Size, FDIProjects_Amount)) +
   geom_point(colour = "grey60", size = 0.6, alpha = 0.5) +
   geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "grey10") +
@@ -102,9 +102,9 @@ data.frame(Term = keep, Estimate = round(cl[keep, "Estimate"], 3),
 # still calls firm size significant but puts board ties at only
 # borderline significance. HC3 weights the single high-leverage firm
 # above heavily (its leverage is close to 1) and erases significance for
-# both terms; that sensitivity to one point, not a stable inference, is
-# why we turn to a model that does not rely on a single linear slope for
-# firm size next.
+# both terms. A conclusion that one high-leverage row can flip is not a
+# stable inference, which is why we next turn to a model that does not
+# rely on a single linear slope for firm size.
 
 # ---- Flexible mean functions in firm size ----
 # We hold the other model-4 controls linear and vary only how firm size
@@ -136,7 +136,7 @@ plot(fit_gam, select = 1, shade = TRUE, seWithMean = TRUE,
      main = sprintf("GAM smooth of firm size (edf = %.2f)", edf))
 # Both checks agree: the cubic beats the line, and the GAM's effective df
 # sits well above 1 with a small p-value. The FDI-size relationship
-# genuinely curves; a straight-line OLS term understates it.
+# genuinely curves, and a straight-line OLS term understates that curve.
 
 # Fitted curves over a grid of firm size, other predictors at
 # representative values (median for continuous, modal SIC, no ties,
@@ -217,19 +217,19 @@ cat(sprintf("Mean-only baseline test RMSE: %.3f\n", baseline_rmse))
 # than just guessing the training mean, because it extrapolates its
 # straight-line slope out to the largest firms in the test set. The
 # natural spline and the GAM both clear the mean baseline comfortably.
-# This is the clearest sign in this script that the linear functional
-# form, not just its significance test, is the wrong tool here.
+# This test shows the linear functional form itself is the wrong tool
+# here, beyond what its in-sample significance test could reveal.
 
 # ---- Takeaway ----
 # The published OLS reproduces exactly, but two things change once we
-# look past the headline coefficients. Heteroscedasticity-robust SEs make
-# the board-ties effect, the paper's headline term, at best borderline
+# look past the published coefficients. Heteroscedasticity-robust SEs
+# make the board-ties effect, the paper's main result, at best borderline
 # and at worst (HC3) indistinguishable from zero, so that part of the
-# story is fragile. And firm size's effect is not a straight line: the
+# story is fragile. Firm size's effect departs from a straight line: the
 # nested-F test, the GAM's effective degrees of freedom, and the
 # out-of-sample comparison all agree that a spline or GAM describes the
-# firm-size/FDI relationship better than the linear term the paper
-# reports, and does not depend on a single coefficient's significance.
+# firm-size/FDI relationship better than the paper's linear term, and
+# that advantage does not depend on any one coefficient's significance.
 
 # ---- Independent exercises (each about 10 minutes) ----
 

@@ -214,12 +214,12 @@ cat("Predictor with the largest mean |SHAP| contribution:", shap_top, "\n")
 # The published logistic model reproduces exactly. On this small cohort,
 # the classic learners above are not clearly better than the logistic
 # GLM on the held-out test set (see the ROC-AUC gap printed above): the
-# strongest signal, admission oxygen, is close to linear on the
-# log-odds scale, so flexible boundaries mostly add variance. What the
-# learners add here is interpretation and a robustness check on which
-# predictors matter, not a prediction win, a useful contrast with the
-# gibler_braithwaite and lyon_malik_policing tutorials, where the
-# flexible learners do win.
+# strongest signal, admission oxygen, is close to linear on the log-odds
+# scale, so flexible boundaries mostly add variance. What the learners
+# add here is interpretation and a robustness check on which predictors
+# matter. It does not add a gain in predictive accuracy here, which makes
+# this tutorial a useful contrast with gibler_braithwaite and
+# lyon_malik_policing, where the flexible learners do win on accuracy.
 
 # ---- Independent exercises (each about 10 minutes) ----
 

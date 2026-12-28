@@ -17,7 +17,7 @@ Local gov.        -0.248 0.182
 7    marriage     0.847      0.847
 In-sample RMSE (all 1208 rows): 2.275, R^2: 0.090
 Train RMSE 2.298, held-out test RMSE 2.228 (test came out easier on this draw, which single splits can do)
-10-fold CV RMSE (OLS): 2.292
+10-fold CV RMSE (OLS): 2.292, vs. in-sample RMSE 2.275 (gap 0.016)
                        Model  RMSE     R2
 1      Naive baseline (mean) 2.387 -0.002
 2      OLS (reproduced spec) 2.292  0.077

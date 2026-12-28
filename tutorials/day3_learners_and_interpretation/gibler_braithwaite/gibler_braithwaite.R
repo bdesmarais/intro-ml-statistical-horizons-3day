@@ -12,14 +12,14 @@ options(width = 80)
 
 # ---- Background ----
 # Gibler & Braithwaite, "Hostile Contiguous States" (Harvard Dataverse
-# doi:10.7910/DVN/HQLOOJ), ask why a small fraction of militarized
-# interstate disputes escalate to fatalities. Their logistic regression of
-# whether a dispute turns fatal on dyadic characteristics (contiguity,
-# territory, capability ratio, alliances, joint democracy) finds that
-# contiguous states and territorial disputes are far more likely to
-# produce fatalities, and joint democracy dampens escalation. Fatal
-# disputes are rare (about 1.3% of the published sample), so we score
-# models by AUC-PR instead of accuracy.
+# doi:10.7910/DVN/HQLOOJ), ask why only about 1.3% of militarized
+# interstate disputes in the published sample escalate to fatalities.
+# Their logistic regression of whether a dispute turns fatal on dyadic
+# characteristics (contiguity, territory, capability ratio, alliances,
+# joint democracy) finds that contiguous states and territorial disputes
+# are far more likely to produce fatalities, and joint democracy dampens
+# escalation. Because fatal disputes are this uncommon, we score models
+# by AUC-PR instead of accuracy.
 #
 # The tutorial dataset (gb20.csv) is a 6% case-control subsample of the
 # non-fatal disputes alongside every fatal one, used below for the

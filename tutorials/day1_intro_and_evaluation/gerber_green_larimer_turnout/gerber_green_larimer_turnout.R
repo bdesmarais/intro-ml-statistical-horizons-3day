@@ -9,6 +9,7 @@ suppressPackageStartupMessages({
   library(sandwich)
   library(lmtest)
   library(pROC)
+  library(PRROC)
 })
 set.seed(42)
 
@@ -140,11 +141,11 @@ f_hist  <- voted ~ treatment + g2000 + g2002 + p2000 + p2002 + p2004
 f_full  <- update(f_hist, . ~ . + poly(age, 2) + female + hh_size)
 
 # ---- Train/test split, by household ----
-# We hold out 30% of households, not individuals: treatment is assigned by
-# household and turnout is correlated within households, so splitting
-# individuals would let a model be graded partly on households it has
-# effectively already seen (leakage). The rule is to split on the unit
-# whose observations are dependent.
+# We hold out 30% of households instead of 30% of individuals. Treatment
+# is assigned by household and turnout is correlated within households,
+# so splitting by individual would let a model be graded partly on
+# households it has effectively already seen (leakage). The rule is to
+# split on the unit whose observations are dependent.
 set.seed(2006)
 hh_ids   <- unique(ggl$hh_id)
 tr_hh    <- sample(hh_ids, round(0.70 * length(hh_ids)))
@@ -200,8 +201,9 @@ for (k in 1:k_folds) {
 data.frame(Model = split_tab$Model,
            CV_LogLoss = round(apply(cv_p, 2, logloss, y = ggl$voted), 4),
            CV_AUC = round(apply(cv_p, 2, auc_of, y = ggl$voted), 3))
-# The CV numbers track the single split closely; at n = 344,084 evaluation
-# noise is small, and every rung of the ladder helps.
+# Compare this table to split_tab above: the two sets of numbers track
+# each other closely at n = 344,084, and every rung of the ladder helps
+# in both.
 
 # ---- Bias-variance: a validation curve in the age polynomial ----
 # The age-turnout plot above is strongly curved, so some flexibility in
@@ -257,6 +259,40 @@ ggplot(vl, aes(degree, LogLoss, colour = Curve)) +
 # the simplest degree within one SE of the CV minimum, carried forward
 # below.
 
+# The log-loss curve above measures how well each degree predicts. To see
+# what shape each degree fits, we plot the predicted turnout probability
+# across age at degree 1 (a straight logit), the one-SE degree, and the
+# CV-minimum degree, holding treatment at Control and every other
+# predictor at the training households' means.
+age_grid <- seq(min(train$age), max(train$age), length.out = 100)
+typical  <- data.frame(treatment = factor("Control", levels = levels(train$treatment)),
+                        g2000 = mean(train$g2000), g2002 = mean(train$g2002),
+                        p2000 = mean(train$p2000), p2002 = mean(train$p2002),
+                        p2004 = mean(train$p2004), female = mean(train$female),
+                        hh_size = mean(train$hh_size))
+age_curves <- do.call(rbind, lapply(c(1, best_1se, best_deg), function(p) {
+  fit <- glm(form_deg(p), train, family = binomial)
+  newdat <- cbind(age = age_grid, typical[rep(1, length(age_grid)), ])
+  data.frame(age = age_grid, phat = predict(fit, newdat, type = "response"),
+             degree = sprintf("Degree %d", p))
+}))
+ggplot(age_curves, aes(age, phat, colour = degree, linetype = degree)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Age in 2006", y = "Predicted P(vote)", colour = NULL, linetype = NULL,
+       title = "Predicted turnout vs. age, other predictors at their training means") +
+  theme_minimal(base_size = 11) + theme(legend.position = "top")
+deg6_tail <- age_curves$phat[age_curves$degree == sprintf("Degree %d", best_deg) & age_curves$age > 85]
+cat(sprintf("Degree %d predicted P(vote) above age 85: %.2f to %.2f\n",
+            best_deg, min(deg6_tail), max(deg6_tail)))
+# Degree 1 cannot turn over, so it keeps rising past the age where the
+# raw turnout rates above start falling. Degree 2, the one-SE choice,
+# traces that fall and levels off. Degree 6, the CV-minimum choice, also
+# traces the fall through the bulk of the age range but swings wildly
+# above age 85, where training households are sparse: a textbook case of
+# a flexible polynomial overfitting the tail. That swing is why the
+# one-SE rule picks degree 2 and why the test-set comparison below shows
+# it losing almost nothing to degree 6.
+
 # ---- Testing the chosen degree on the untouched test households ----
 deg_check <- sort(unique(c(1, best_1se, best_deg, max(degs))))
 tab <- data.frame(degree = deg_check, Test_LogLoss = NA_real_, Test_AUC = NA_real_)
@@ -301,26 +337,43 @@ cat(sprintf("At threshold 0.5: precision %.3f, recall %.3f, F1 %.3f\n",
 
 # Precision-recall: of the people flagged as likely voters, what share
 # actually vote (precision), and what share of all voters do we capture
-# (recall), as the threshold sweeps?
-ord  <- order(p_best, decreasing = TRUE)
-yy   <- test$voted[ord]
-tp_c <- cumsum(yy)
-prec <- tp_c / seq_along(yy)
+# (recall), as the threshold sweeps. Precision and recall are only
+# defined at distinct predicted probabilities. Many test voters share an
+# identical predicted probability, since age, household size, and the
+# history and treatment dummies take only a few values between them, so
+# ranking tied rows one at a time manufactures in-between points that no
+# real threshold produces. We collapse each tied group to its one true
+# point before computing the curve.
+ord      <- order(p_best, decreasing = TRUE)
+p_sorted <- p_best[ord]
+yy       <- test$voted[ord]
+last_of_tie <- !duplicated(p_sorted, fromLast = TRUE)
+n_c  <- seq_along(yy)[last_of_tie]
+tp_c <- cumsum(yy)[last_of_tie]
+prec <- tp_c / n_c
 rec  <- tp_c / sum(yy)
 pr_auc <- sum(diff(c(0, rec)) * prec)
+pr_auc_check <- PRROC::pr.curve(scores.class0 = p_best[test$voted == 1],
+                                 scores.class1 = p_best[test$voted == 0])$auc.integral
+cat(sprintf(
+  "Precision-recall AUC: %.3f (PRROC::pr.curve gives %.3f; no-skill baseline = base rate %.3f)\n",
+  pr_auc, pr_auc_check, mean(test$voted)))
+top5 <- which(n_c >= round(0.05 * length(yy)))[1]
 cat(sprintf("Precision among the top 5%% of ranked prospects: %.0f%%\n",
-            100 * prec[round(0.05 * length(yy))]))
-cat(sprintf("Precision-recall AUC: %.3f (no-skill baseline = base rate %.3f)\n",
-            pr_auc, mean(test$voted)))
-thin <- seq(1, length(yy), by = 200)
-pr_df <- data.frame(recall = rec[thin], precision = prec[thin])
+            100 * prec[top5]))
+pr_df <- data.frame(recall = rec, precision = prec)
 ggplot(pr_df, aes(recall, precision)) +
-  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_step(colour = "steelblue", linewidth = 0.9) +
   geom_hline(yintercept = mean(test$voted), linetype = "dashed", colour = "grey40") +
   ylim(0, 1) +
   labs(x = "Recall", y = "Precision",
        title = "Precision-recall, full model, held-out test set") +
   theme_minimal(base_size = 11)
+# Computing precision and recall row by row through a block of tied
+# probabilities, then keeping only every 200th point, is what produced
+# the wrong-looking curve: it could report a precision value partway
+# through a tie that no threshold can actually deliver. The fix agrees
+# with PRROC's own PR-AUC on this test set, printed above.
 
 # ---- Calibration and the Brier score ----
 # AUC only checks ranking; calibration checks the probabilities: among
@@ -344,13 +397,14 @@ brier
 # The reliability curve tracks the diagonal: when this model says 60%,
 # about 60% vote. The Brier score summarizes the same thing in one number.
 
-# ---- What ML adds, and what it does not ----
-# The experiment delivers an unbiased causal estimate (the Neighbors
-# mailing adds 8.1 points, full stop). The predictive model delivers
-# individual-level probabilities, driven mostly by vote history and age,
-# which the experiment never manipulated. A GOTV campaign uses the causal
-# estimate to decide whether the mailing is worth sending, and the
-# predictive model to decide whom to send it to.
+# ---- What machine learning adds here ----
+# The experiment delivers an unbiased causal estimate: on average, the
+# Neighbors mailing raises turnout 8.1 points among the households it
+# reaches. The predictive model instead delivers individual-level
+# probabilities, driven mostly by vote history and age, variables the
+# experiment never manipulated. A GOTV campaign can use the causal
+# estimate to decide whether the mailing is worth sending at all, and the
+# predictive model to choose which households to mail.
 
 # ---- Independent exercises (each about 10 minutes) ----
 

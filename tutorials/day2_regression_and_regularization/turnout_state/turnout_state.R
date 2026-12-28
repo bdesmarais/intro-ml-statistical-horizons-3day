@@ -22,8 +22,8 @@ options(width = 80)
 # state lower-chamber turnout on 13 institutional and demographic
 # predictors. Term limits reshape the electoral environment, so their
 # effect on turnout is theoretically ambiguous; the published model finds
-# a small positive, significant term-limitedness effect, dwarfed by
-# presidential-election timing and registration ease.
+# a positive, significant term-limitedness effect, far smaller than the
+# effects of presidential-election timing and registration ease.
 
 d <- read.delim("https://raw.githubusercontent.com/bdesmarais/intro-ml-statistical-horizons-3day/main/tutorials/day2_regression_and_regularization/turnout_state/data/turnout_state.tab")
 # Local alternative when working offline from the zip:
@@ -78,8 +78,8 @@ data.frame(model = c("ridge", "lasso", "elastic net"),
            nonzero_at_1se = c(nz(cv_ridge), nz(cv_lasso), nz(cv_en)))
 # Ridge keeps all 13 by construction. Read the lasso and elastic-net
 # counts above against that 13: on this application they drop only one or
-# two predictors, not the sharp pruning the castelli_froio tutorial
-# showed. With 13 weakly collinear predictors and n = 486, there is
+# two predictors. The castelli_froio tutorial's lasso, by contrast, cut 26
+# columns to 7. With 13 weakly collinear predictors and n = 486, there is
 # little redundancy for a penalty to remove.
 
 # ---- Best-subset selection with abess ----
@@ -100,10 +100,9 @@ imp <- abs(as.numeric(coef(cv_lasso_s, s = "lambda.1se"))[-1])
 names(imp) <- preds
 sort(round(imp, 2), decreasing = TRUE)
 # Presidential-election timing (preselec) dominates by a wide margin,
-# followed by registration difficulty and the ballot-initiative count;
-# term-limitedness and professionalism (squire) are among the weakest
-# standardized effects, not top predictors, matching the bivariate
-# correlations above.
+# followed by registration difficulty and the ballot-initiative count.
+# Term-limitedness and professionalism (squire) sit among the weakest
+# standardized effects here, matching the bivariate correlations above.
 
 # ---- Out-of-sample comparison ----
 score <- function(pred) c(
@@ -120,10 +119,10 @@ round(rbind(OLS = score(p_ols), ridge = score(p_ridge), lasso = score(p_lasso),
             `elastic net` = score(p_en), abess = score(p_abess)), 3)
 # With only 13 predictors and n near 486, this is a low-dimensional,
 # high-signal problem, so OLS is already hard to beat: the regularized
-# models land within a fraction of a point of it, and they barely shrink
-# the model. That contrast with castelli_froio is itself the lesson:
-# regularization pays off when predictors are numerous or collinear, and
-# does little when they are not.
+# models land within a fraction of a point of OLS's RMSE, and they barely
+# shrink the model. Regularization pays off when predictors are numerous
+# or collinear, as in castelli_froio's 26 columns; here, with only 13
+# weakly collinear predictors, it has little to prune.
 
 # ---- Independent exercises ----
 
