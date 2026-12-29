@@ -146,8 +146,8 @@ cat(sprintf("GAM vs. linear, held-out RMSE change: %+.1f%%\n",
 # The published OLS reproduces exactly, but the GAM shows the absences
 # effect genuinely curves (edf printed above, well past a straight line),
 # which the fitted-curve plot confirms. The held-out RMSE comparison
-# above says whether that curvature also pays off out of sample, beyond
-# the in-sample fit alone.
+# above shows whether that curvature also reduces prediction error out of
+# sample, beyond the in-sample fit alone.
 
 # ---- Independent exercises ----
 
