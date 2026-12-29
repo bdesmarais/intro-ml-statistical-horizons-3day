@@ -1,19 +1,140 @@
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+
+Attaching package: ‘ggplot2’
+
+The following object is masked from ‘package:e1071’:
+
+    element
+
 Loading required package: Matrix
 Loaded glmnet 4.1-10
 
  Thank you for using abess! To acknowledge our work, please cite the package:
 
  Zhu J, Wang X, Hu L, Huang J, Jiang K, Zhang Y, Lin S, Zhu J (2022). 'abess: A Fast Best Subset Selection Library in Python and R.' Journal of Machine Learning Research, 23(202), 1-7. https://www.jmlr.org/papers/v23/21-1060.html.
-Modeling frame: 486 state-years, 13 predictors
-     preselec         iuse2          lcr2        ranney        tlness 
-         0.63          0.29          0.26          0.15          0.14 
-      income2          year        squire    redistrict          mmds 
-         0.08          0.03          0.03         -0.01         -0.06 
-     straight    diversity3 regdifficulty 
-        -0.18         -0.35         -0.36 
+Loading required package: nlme
+
+Attaching package: ‘nlme’
+
+The following object is masked from ‘package:dplyr’:
+
+    collapse
+
+This is mgcv 1.9-4. For overview type '?mgcv'.
+Modeling frame: 486 state-years, 14 variables total (10 continuous predictors, 3 binary indicators)
+      variable      role       type
+       turnout   outcome continuous
+        tlness predictor continuous
+          lcr2 predictor continuous
+          mmds predictor continuous
+ regdifficulty predictor continuous
+      straight predictor     binary
+         iuse2 predictor continuous
+        squire predictor continuous
+        ranney predictor continuous
+       income2 predictor continuous
+    diversity3 predictor continuous
+      preselec predictor     binary
+    redistrict predictor     binary
+          year predictor continuous
+                                       description
+ lower-chamber turnout, % of voting-age population
+ term-limitedness (strength/bindingness of limits)
+        log legislator-to-citizen ratio (per 100k)
+         share of seats from multimember districts
+  registration closing date (days before election)
+          1 = straight-party-ticket voting offered
+                  log number of ballot initiatives
+       Squire index of legislative professionalism
+            Ranney index of interparty competition
+                        per-capita income ($1000s)
+       Herfindahl index of racial/ethnic diversity
+                    1 = presidential-election year
+            1 = newly redrawn (post-redistricting)
+                                     election year
+   n  mean    sd   min    Q1 median    Q3  max skew  kurt
+ 486 43.67 10.52 14.67 36.13  42.72 51.85 74.6 0.05 -0.42
+                 mean    sd     min  median     max  skew
+tlness           0.08  0.28    0.00    0.00    1.57  4.13
+lcr2             1.35  0.90   -1.05    1.28    3.61  0.16
+mmds             0.16  0.34    0.00    0.00    1.00  1.91
+regdifficulty   20.81 10.02    0.00   23.00   30.00 -0.96
+iuse2            0.77  1.13    0.00    0.00    4.00  1.09
+squire           0.20  0.13    0.05    0.16    0.66  1.67
+ranney           0.89  0.09    0.63    0.91    1.00 -0.65
+income2         27.89  8.74   12.53   26.85   56.96  0.51
+diversity3      33.91 15.55    4.40   31.77   73.20  0.22
+year          1998.99  6.87 1988.00 1998.50 2010.00  0.01
+   variable n_0 n_1 pct_1
+   straight 303 183  37.7
+   preselec 262 224  46.1
+ redistrict 379 107  22.0
+      variable n_missing pct_missing
+       turnout         0           0
+        tlness         0           0
+          lcr2         0           0
+          mmds         0           0
+ regdifficulty         0           0
+      straight         0           0
+         iuse2         0           0
+        squire         0           0
+        ranney         0           0
+       income2         0           0
+    diversity3         0           0
+      preselec         0           0
+    redistrict         0           0
+          year         0           0
+     predictor r_with_turnout
+ regdifficulty          -0.36
+    diversity3          -0.35
+         iuse2           0.29
+          lcr2           0.26
+        ranney           0.15
+        tlness           0.14
+       income2           0.08
+          mmds          -0.06
+          year           0.03
+        squire           0.03
+  predictor mean_1 mean_0   diff p_value
+   straight 41.254 45.130 -3.876   0.000
+   preselec 50.885 37.502 13.383   0.000
+ redistrict 43.545 43.706 -0.160   0.891
+     predictor  VIF
+       income2 7.02
+          year 6.58
+          lcr2 2.48
+        squire 2.33
+    diversity3 1.89
+      straight 1.63
+        tlness 1.48
+ regdifficulty 1.46
+         iuse2 1.46
+          mmds 1.24
+        ranney 1.14
+      preselec 1.04
+    redistrict 1.04
+Correlation between income2 and year: 0.87
 n = 486, R^2 = 0.723, preselec coefficient = 12.78 points
   Estimate Std. Error    t value   Pr(>|t|) 
      2.249      1.093      2.057      0.040 
+Linear vs. cubic in regdifficulty: F = 11.53, p = 1.29e-05
+             term  edf p_value
+ s(regdifficulty) 3.17  <1e-16
+    s(diversity3) 4.83  <1e-16
+ GAM_surface GAM_additive        Cubic       Linear 
+      3013.5       3034.3       3052.4       3071.6 
+      Linear        Cubic GAM_additive  GAM_surface 
+       5.832        5.897        5.905        5.942 
 Best alpha by training-only CV: 0.1
           model nonzero_at_1se
 s83       ridge             13
@@ -33,4 +154,4 @@ lasso       5.815 0.710
 elastic net 5.814 0.710
 abess       5.883 0.703
 
-Runtime (Rscript, fresh session): 2 s
+Runtime (Rscript, fresh session): 3 s

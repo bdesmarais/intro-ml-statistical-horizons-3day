@@ -142,8 +142,9 @@ text(bp, test_auc, sprintf("%.3f", test_auc), pos = 3, cex = 0.85)
 # interactions among contiguity, power asymmetry, democracy, and recent
 # peace. The penalized logits add nothing here: with about 14,000 training
 # dyads and only 11 predictors, CV drives the penalty near zero, so lasso
-# and elastic net ride the plain logit. Regularization pays off when the
-# predictor count is large relative to the sample; here it is not.
+# and elastic net ride the plain logit. Regularization reduces held-out
+# error when the predictor count is large relative to the sample size;
+# that is not the case here.
 
 # ---- Interpreting the model: importance, SHAP, and partial dependence ----
 # We interpret the models already tuned and fit on the training set
