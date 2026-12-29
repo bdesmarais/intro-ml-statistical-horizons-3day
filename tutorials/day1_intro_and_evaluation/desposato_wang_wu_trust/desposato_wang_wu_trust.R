@@ -4,7 +4,7 @@
 
 library(ggplot2)
 options(width = 80)
-set.seed(42)
+set.seed(2021)
 
 # ---- The study ----
 # Citation: Scott W. Desposato, Gang Wang, and Jason Y. Wu (2021). "The Long-

@@ -11,7 +11,7 @@ suppressPackageStartupMessages({
   library(pROC)
   library(PRROC)
 })
-set.seed(42)
+set.seed(2008)
 
 # ---- The study ----
 # Citation. Alan S. Gerber, Donald P. Green, and Christopher W. Larimer

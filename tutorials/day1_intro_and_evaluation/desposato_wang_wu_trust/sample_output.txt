@@ -16,13 +16,13 @@ Local gov.        -0.248 0.182
 6     Income2    -0.091     -0.091
 7    marriage     0.847      0.847
 In-sample RMSE (all 1208 rows): 2.275, R^2: 0.090
-Train RMSE 2.298, held-out test RMSE 2.228 (test came out easier on this draw, which single splits can do)
-10-fold CV RMSE (OLS): 2.292, vs. in-sample RMSE 2.275 (gap 0.016)
+Train RMSE 2.266, held-out test RMSE 2.306 (test is harder, as expected)
+10-fold CV RMSE (OLS): 2.288, vs. in-sample RMSE 2.275 (gap 0.012)
                        Model  RMSE     R2
-1      Naive baseline (mean) 2.387 -0.002
-2      OLS (reproduced spec) 2.292  0.077
-3 Poly OLS (income degree 3) 2.283  0.084
-Grid search (10 configurations). Best: Income2, degree 3, CV RMSE 2.275
-Random search (15 configurations). Best: Income2, degree 3, CV RMSE 2.275
+1      Naive baseline (mean) 2.387 -0.001
+2      OLS (reproduced spec) 2.288  0.080
+3 Poly OLS (income degree 2) 2.282  0.085
+Grid search (10 configurations). Best: Income2, degree 2, CV RMSE 2.279
+Random search (15 configurations). Best: Income2, degree 4, CV RMSE 2.279
 
 Runtime (Rscript, fresh session): 2 s
