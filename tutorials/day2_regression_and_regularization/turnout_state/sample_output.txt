@@ -1,0 +1,36 @@
+Loading required package: Matrix
+Loaded glmnet 4.1-10
+
+ Thank you for using abess! To acknowledge our work, please cite the package:
+
+ Zhu J, Wang X, Hu L, Huang J, Jiang K, Zhang Y, Lin S, Zhu J (2022). 'abess: A Fast Best Subset Selection Library in Python and R.' Journal of Machine Learning Research, 23(202), 1-7. https://www.jmlr.org/papers/v23/21-1060.html.
+Modeling frame: 486 state-years, 13 predictors
+     preselec         iuse2          lcr2        ranney        tlness 
+         0.63          0.29          0.26          0.15          0.14 
+      income2          year        squire    redistrict          mmds 
+         0.08          0.03          0.03         -0.01         -0.06 
+     straight    diversity3 regdifficulty 
+        -0.18         -0.35         -0.36 
+n = 486, R^2 = 0.723, preselec coefficient = 12.78 points
+  Estimate Std. Error    t value   Pr(>|t|) 
+     2.249      1.093      2.057      0.040 
+Best alpha by training-only CV: 0.1
+          model nonzero_at_1se
+s83       ridge             13
+s29       lasso             11
+s39 elastic net             12
+abess support size: 9 of 13; keeps: lcr2, mmds, regdifficulty, iuse2, squire, ranney, income2, diversity3, preselec
+     preselec regdifficulty         iuse2    diversity3          mmds 
+         5.89          2.47          2.15          1.80          1.21 
+         lcr2        ranney       income2        squire      straight 
+         1.12          0.85          0.60          0.47          0.45 
+       tlness    redistrict          year 
+         0.37          0.00          0.00 
+             RMSE    R2
+OLS         5.832 0.708
+ridge       5.810 0.711
+lasso       5.815 0.710
+elastic net 5.814 0.710
+abess       5.883 0.703
+
+Runtime (Rscript, fresh session): 2 s

@@ -1,0 +1,299 @@
+{
+ "schema_version": 1,
+ "kind": "gauges_run",
+ "repo": "bdesmarais/intro-ml-statistical-horizons-3day",
+ "sha": "19406bdac5dfc76df668dc8f5cc9f6e9ac32dc5f",
+ "head_sha": "19406bdac5dfc76df668dc8f5cc9f6e9ac32dc5f",
+ "base_sha": "082a4f2c4c72d8ebd40e8927c2049580bdde76df",
+ "pr_number": null,
+ "author": "Bruce Desmarais",
+ "event": "local",
+ "run_id": null,
+ "run_attempt": 1,
+ "gauges_ref": null,
+ "labcheck_source_sha": "42c6d6179a7a97abf08ec97e79491c533f68d4ff",
+ "timestamp": "2026-12-28T20:52:53+00:00",
+ "total_seconds": 0.29,
+ "overall": "fail",
+ "enrolled": false,
+ "failed_gauges": [
+  "enrollment"
+ ],
+ "gauges": {
+  "clean_rebuild": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "numbers_traced": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "manifest": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "results_map": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "coedit_flag": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "references_verified": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "pdf_layout": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "prose_style": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  },
+  "ngram_style": {
+   "status": "not_applicable",
+   "reason": "project not enrolled (no lab.yml)",
+   "details": [],
+   "seconds": 0.0
+  }
+ },
+ "diff": {
+  "files_changed": 32,
+  "insertions": 2282,
+  "deletions": 8121,
+  "binary_files": 0,
+  "files": [
+   {
+    "path": ".github/change-tables/2026-12-22-fix-review-and-stronger-applications-2026-12-22.md",
+    "status": "A",
+    "added": 87,
+    "deleted": 0
+   },
+   {
+    "path": ".gitignore",
+    "status": "M",
+    "added": 1,
+    "deleted": 0
+   },
+   {
+    "path": "README.md",
+    "status": "M",
+    "added": 26,
+    "deleted": 15
+   },
+   {
+    "path": "agent-work/2026-12-22-fix-review-and-stronger-applications.md",
+    "status": "D",
+    "added": 0,
+    "deleted": 44
+   },
+   {
+    "path": "agent-work/done/2026-12-22-fix-review-and-stronger-applications.md",
+    "status": "A",
+    "added": 175,
+    "deleted": 0
+   },
+   {
+    "path": "decisions/2026-12-22-fix-review-and-stronger-applications.md",
+    "status": "A",
+    "added": 23,
+    "deleted": 0
+   },
+   {
+    "path": "intro-ml-statistical-horizons-3day.Rproj",
+    "status": "A",
+    "added": 11,
+    "deleted": 0
+   },
+   {
+    "path": "tools/castelli_bootstrap_500.R",
+    "status": "A",
+    "added": 24,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/desposato_wang_wu_trust/desposato_wang_wu_trust.R",
+    "status": "M",
+    "added": 157,
+    "deleted": 637
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/desposato_wang_wu_trust/desposato_wang_wu_trust_with_exercises.R",
+    "status": "D",
+    "added": 0,
+    "deleted": 803
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/desposato_wang_wu_trust/sample_output.txt",
+    "status": "A",
+    "added": 28,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/gerber_green_larimer_turnout/gerber_green_larimer_turnout.R",
+    "status": "M",
+    "added": 230,
+    "deleted": 703
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/gerber_green_larimer_turnout/sample_output.txt",
+    "status": "A",
+    "added": 53,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/r_and_regression_warmup/r_and_regression_warmup.R",
+    "status": "A",
+    "added": 60,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day1_intro_and_evaluation/r_and_regression_warmup/sample_output.txt",
+    "status": "A",
+    "added": 53,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/castelli_froio_farright_media/castelli_froio_farright_media.R",
+    "status": "M",
+    "added": 227,
+    "deleted": 858
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/castelli_froio_farright_media/castelli_froio_farright_media_with_exercises.R",
+    "status": "D",
+    "added": 0,
+    "deleted": 1115
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/castelli_froio_farright_media/data/castelli_bootstrap_b500.csv",
+    "status": "A",
+    "added": 5,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/castelli_froio_farright_media/sample_output.txt",
+    "status": "A",
+    "added": 50,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/elaissaoui_student_grades/elaissaoui_student_grades.R",
+    "status": "M",
+    "added": 117,
+    "deleted": 760
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/elaissaoui_student_grades/sample_output.txt",
+    "status": "A",
+    "added": 23,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/kim_fdi_networks/kim_fdi_networks.R",
+    "status": "M",
+    "added": 157,
+    "deleted": 715
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/kim_fdi_networks/sample_output.txt",
+    "status": "A",
+    "added": 42,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/turnout_state/sample_output.txt",
+    "status": "A",
+    "added": 36,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day2_regression_and_regularization/turnout_state/turnout_state.R",
+    "status": "M",
+    "added": 100,
+    "deleted": 623
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/gibler_braithwaite/gibler_braithwaite.R",
+    "status": "M",
+    "added": 119,
+    "deleted": 394
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/gibler_braithwaite/sample_output.txt",
+    "status": "A",
+    "added": 22,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/lyon_malik_policing/lyon_malik_policing.R",
+    "status": "M",
+    "added": 194,
+    "deleted": 743
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/lyon_malik_policing/sample_output.txt",
+    "status": "A",
+    "added": 54,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/turcotte_covid_severity/sample_output.txt",
+    "status": "A",
+    "added": 40,
+    "deleted": 0
+   },
+   {
+    "path": "tutorials/day3_learners_and_interpretation/turcotte_covid_severity/turcotte_covid_severity.R",
+    "status": "M",
+    "added": 156,
+    "deleted": 705
+   },
+   {
+    "path": "tutorials/packages_needed.R",
+    "status": "M",
+    "added": 12,
+    "deleted": 6
+   }
+  ]
+ },
+ "rebuild": null,
+ "macros_file": null,
+ "macros": {},
+ "config": {
+  "gauges_config_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "gauges_config_changed": false,
+  "check_definition_files_changed": [
+   ".github/change-tables/2026-12-22-fix-review-and-stronger-applications-2026-12-22.md"
+  ],
+  "not_applicable": {},
+  "system_packages": [],
+  "errors": []
+ },
+ "env": {
+  "python": "3.9.6",
+  "dvc": "3.67.1",
+  "os": "Darwin 25.6.0",
+  "machine": "arm64",
+  "cpu": "Apple M4 Max",
+  "runner": "L2PLSC-ML0040"
+ }
+}

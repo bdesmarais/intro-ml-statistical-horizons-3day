@@ -1,0 +1,42 @@
+Loading required package: nlme
+This is mgcv 1.9-4. For overview type '?mgcv'.
+Loading required package: zoo
+
+Attaching package: ‘zoo’
+
+The following objects are masked from ‘package:base’:
+
+    as.Date, as.Date.numeric
+
+Raw: 732 firms. Modeling frame: 703 firms (listwise deletion dropped 29).
+Share of firms with FDIProjects_Amount exactly zero: 81%
+                                               Term Published Reproduced
+Board_Ties_to_State_Banks Board_Ties_to_State_Banks     0.548      0.548
+Firm_Size                                 Firm_Size     0.136      0.136
+Debt_Ratio                               Debt_Ratio     0.542      0.542
+Profitability                         Profitability     0.002      0.002
+Chaebol                                     Chaebol     1.023      1.023
+N = 703, R^2 = 0.281
+Largest Cook's distance: 15.7 (row 554), vs. the 4/n rule-of-thumb cutoff 0.0057
+                                               Term Estimate Classical_p HC1_p
+Board_Ties_to_State_Banks Board_Ties_to_State_Banks    0.548       0.017 0.099
+Firm_Size                                 Firm_Size    0.136       0.000 0.010
+                          HC3_p
+Board_Ties_to_State_Banks 0.332
+Firm_Size                 0.403
+Linear vs. cubic polynomial: F = 142.45, p = <2e-16
+GAM smooth of firm size: edf = 6.07 (a line would be 1), p = <2e-16
+CV-chosen natural-spline df for firm size: 6
+                Model Train_CV_RMSE
+Linear         Linear         2.755
+Polynomial Polynomial       171.578
+NatSpline   NatSpline         1.570
+GAM               GAM         2.099
+                Model Test_RMSE Test_R2
+Linear         Linear     1.791  -2.457
+Polynomial Polynomial     1.751  -0.111
+NatSpline   NatSpline     1.496   0.338
+GAM               GAM     1.553   0.288
+Mean-only baseline test RMSE: 2.185
+
+Runtime (Rscript, fresh session): 2 s
