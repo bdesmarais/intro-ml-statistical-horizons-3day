@@ -1,17 +1,17 @@
 Loading required package: Matrix
 Loaded glmnet 4.1-10
 
-Attaching package: ‘e1071’
+Attaching package: 'e1071'
 
-The following object is masked from ‘package:ggplot2’:
+The following object is masked from 'package:ggplot2':
 
     element
 
 Type 'citation("pROC")' for a citation.
 
-Attaching package: ‘pROC’
+Attaching package: 'pROC'
 
-The following objects are masked from ‘package:stats’:
+The following objects are masked from 'package:stats':
 
     cov, smooth, var
 
@@ -34,7 +34,7 @@ RandomForest RandomForest 0.8788462 0.7666157
 kNN                   kNN 0.8326923 0.7400932
 SVM-linear     SVM-linear 0.8288462 0.8209203
 Logistic baseline is 0.010 ROC-AUC behind the best model, on a 33-patient test set.
-Importance order (highest first): o2L > iddm > ckd > temp > sputum 
-Predictor with the largest mean |SHAP| contribution: temp 
+Importance order (highest first): ckd > o2L > iddm > sputum > temp
+Predictor with the largest mean |SHAP| contribution: temp
 
-Runtime (Rscript, fresh session): 3 s
+Runtime (Rscript, fresh session): 7 s

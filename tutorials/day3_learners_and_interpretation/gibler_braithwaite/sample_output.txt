@@ -15,8 +15,15 @@ interaction4 interaction4    0.0115      0.012
 lowdem             lowdem   -0.0690     -0.069
 peaceyears     peaceyears   -0.2460     -0.246
 (Intercept)   (Intercept)   -6.3000     -6.298
-     Logit      Ridge      Lasso ElasticNet         RF    XGBoost 
-     0.436      0.407      0.431      0.417      0.516      0.531 
+Training rows: 14184, test rows: 6079
+       Model    AUC_PR
+6    XGBoost 0.5305916
+5         RF 0.5159057
+1      Logit 0.4356096
+3      Lasso 0.4312920
+4 ElasticNet 0.4167778
+2      Ridge 0.4066886
 Best ML gain over the logistic regression on the held-out test set: +0.095 AUC-PR
+RF permutation importance order (highest first): contig > pnbdem_low > caprat > spline1 > peaceyears > spline2 > spline3 > lowdem > defense > terr500k10yr > interaction4
 
-Runtime (Rscript, fresh session): 93 s
+Runtime (Rscript, fresh session): 209 s
