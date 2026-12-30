@@ -247,7 +247,25 @@ ggplot(plt, aes(Model, RMSE)) +
 # the additive linear model assumes away.
 
 # ---- Interpretation: permutation importance, partial dependence, SHAP ----
-imp <- sort(rf$variable.importance, decreasing = TRUE)
+# Permutation importance: for each predictor, shuffle its column in the
+# held-out test set, re-score the model's predictions on that shuffled
+# set, and record how far R^2 drops from the unshuffled baseline,
+# averaged over repeated shuffles. This calls only a model's predict()
+# and a scoring function, so it works on any fitted model and is not
+# specific to a random forest's own built-in importance measure.
+permutation_importance <- function(predict_fn, Xh, yh, score_fn, n_repeats = 10) {
+  base_score <- score_fn(predict_fn(Xh), yh)
+  drop <- sapply(colnames(Xh), function(v) {
+    mean(replicate(n_repeats, {
+      Xp <- Xh; Xp[, v] <- sample(Xp[, v])
+      base_score - score_fn(predict_fn(Xp), yh)
+    }))
+  })
+  sort(drop, decreasing = TRUE)
+}
+set.seed(2111)
+imp <- permutation_importance(function(Xnew) predict(rf, data.frame(Xnew))$predictions, Xte, yte, r2)
+cat("Permutation importance order (highest first):", paste(names(imp), collapse = " > "), "\n")
 imp_df <- data.frame(var = factor(names(imp), levels = rev(names(imp))), imp = as.numeric(imp))
 pd_grid <- seq(min(dtr$years_lived), quantile(dtr$years_lived, 0.98), length.out = 40)
 pd_val <- sapply(pd_grid, function(v) {
@@ -257,21 +275,47 @@ pd_val <- sapply(pd_grid, function(v) {
 pd_df <- data.frame(years_lived = pd_grid, yhat = pd_val)
 p1 <- ggplot(imp_df, aes(var, imp)) +
   geom_col(fill = "grey30") + coord_flip() +
-  labs(x = NULL, y = "Permutation importance", title = "RF variable importance") +
+  labs(x = NULL, y = "Drop in test R-squared when shuffled", title = "Permutation importance") +
   theme_minimal(base_size = 10)
 p2 <- ggplot(pd_df, aes(years_lived, yhat)) +
   geom_line(linewidth = 1) +
   labs(x = "Years lived at residence", y = "Predicted trust", title = "Partial dependence") +
   theme_minimal(base_size = 10)
 print(p1); print(p2)
-# The random forest leans heavily on years_lived and male, reordering the
-# OLS story, which ranks under30 and non_sindhi largest. OLS enters
-# years_lived as a single slope of -0.013 (SE 0.007), but its partial
-# dependence instead rises over the first several years of residence,
-# peaks around 7-8 years, then declines with a dip around 18-20 years
-# before flattening. The additive linear model has no way to represent
-# that rise-then-decline shape, and it is what the ensembles use to edge
-# past OLS.
+# The random forest leans heavily on male and years_lived, reordering the
+# OLS story: OLS's largest-magnitude coefficients belong to non_sindhi
+# and male, with under30 close behind. OLS enters years_lived as a single
+# slope of -0.013 (SE 0.007), but its partial dependence instead rises
+# over the first several years of residence, peaks around 7-8 years, then
+# declines with a dip around 25 years before recovering partway. The
+# additive linear model has no way to represent that rise-then-decline
+# shape, and it is what the ensembles use to edge past OLS.
+
+# Two-dimensional partial dependence: years lived at residence and
+# education together, to check whether the forest learns a joint effect
+# instead of two separate additive ones. We sweep both predictors over a
+# grid, substitute each pair of values into every training row, and
+# average the predicted trust, the same averaging as above but over two
+# predictors at once.
+yl_grid <- seq(min(dtr$years_lived), quantile(dtr$years_lived, 0.98), length.out = 25)
+ed_grid <- seq(min(dtr$education), max(dtr$education), length.out = 25)
+pdp2d <- expand.grid(years_lived = yl_grid, education = ed_grid)
+pdp2d$yhat <- mapply(function(yl, ed) {
+  nd <- dtr; nd$years_lived <- yl; nd$education <- ed
+  mean(predict(rf, nd)$predictions)
+}, pdp2d$years_lived, pdp2d$education)
+ggplot(pdp2d, aes(years_lived, education, fill = yhat)) +
+  geom_tile() +
+  scale_fill_viridis_c(name = "Predicted\ntrust") +
+  labs(x = "Years lived at residence", y = "Education",
+       title = "Two-dimensional partial dependence: years lived x education") +
+  theme_minimal(base_size = 10)
+# Predicted trust peaks highest, near 3.2, around 10 years of residence
+# combined with low-to-moderate education, and falls lowest, near 1.9,
+# around 25 years of residence combined with moderate-to-high education.
+# The years-lived curve's peak and dip are not the same size at every
+# education level, so the two predictors interact instead of acting
+# additively.
 
 shap <- predict(xgb_fit, dtrain, predcontrib = TRUE)
 shap <- shap[, colnames(Xtr)]
@@ -304,7 +348,7 @@ print(p3); print(p4)
 # gaps the paper reports hold up. k-NN and the random forest nonetheless
 # beat OLS on held-out RMSE, and the gain traces to years_lived: its
 # effect on trust rises, peaks near 7-8 years of residence, and declines
-# with a dip around 18-20 years. OLS has no additive linear term that can
+# with a dip around 25 years. OLS has no additive linear term that can
 # represent that shape, and both partial dependence and SHAP recover it
 # the same way.
 
@@ -320,5 +364,5 @@ print(p3); print(p4)
 #    the permutation ranking. Do the two definitions agree?
 
 # 3. k and the bias-variance tradeoff. Re-score k-NN at k = 5 and k = 50
-#    and compare test RMSE. Which failure mode, variance or bias, does
-#    each extreme illustrate?
+#    and compare test RMSE. Does k = 5 overfit to its few neighbours, or
+#    does k = 50 underfit by averaging over too broad a neighbourhood?

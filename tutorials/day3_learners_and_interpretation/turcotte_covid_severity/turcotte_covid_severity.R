@@ -100,7 +100,7 @@ p_tree <- predict(tree, te1)[, "yes"]
 
 # Random forest.
 rf1 <- ranger(y ~ o2L + sputum + iddm + ckd + temp, data = tr1, num.trees = 800,
-              probability = TRUE, importance = "permutation", min.node.size = 5)
+              probability = TRUE, min.node.size = 5)
 p_rf <- predict(rf1, te1)$predictions[, "yes"]
 
 # Gradient boosting; shallow trees and a small learning rate guard
@@ -173,10 +173,30 @@ cat(sprintf("Logistic baseline is %.3f ROC-AUC behind the best model, on a %d-pa
 # a test set this size is noisy; read the ranking with that caveat.
 
 # ---- Interpretation: permutation importance, partial dependence, SHAP ----
-imp <- sort(ranger::importance(rf1), decreasing = TRUE)
+# Permutation importance: for each predictor, shuffle its column in the
+# held-out test set, re-score the model's predictions on that shuffled
+# set, and record how far ROC-AUC drops from the unshuffled baseline,
+# averaged over repeated shuffles. This calls only a model's predict()
+# and a scoring function, so it works on any fitted model and is not
+# specific to a random forest's own built-in importance measure.
+permutation_importance <- function(predict_fn, Xh, yh, score_fn, n_repeats = 10) {
+  base_score <- score_fn(predict_fn(Xh), yh)
+  drop <- sapply(colnames(Xh), function(v) {
+    mean(replicate(n_repeats, {
+      Xp <- Xh; Xp[, v] <- sample(Xp[, v])
+      base_score - score_fn(predict_fn(Xp), yh)
+    }))
+  })
+  sort(drop, decreasing = TRUE)
+}
+set.seed(2024)
+Xte1 <- as.matrix(te1[, X_cols])
+imp <- permutation_importance(
+  function(Xnew) predict(rf1, as.data.frame(Xnew))$predictions[, "yes"],
+  Xte1, te1$sev, function(pred, truth) roc_auc(truth, pred))
 ggplot(data.frame(var = names(imp), imp = as.numeric(imp)), aes(reorder(var, imp), imp)) +
   geom_col(fill = "steelblue") + coord_flip() +
-  labs(x = NULL, y = "Permutation importance", title = "Random-forest permutation importance") +
+  labs(x = NULL, y = "Drop in test ROC-AUC when shuffled", title = "Permutation importance") +
   theme_minimal(base_size = 11)
 cat("Importance order (highest first):", paste(names(imp), collapse = " > "), "\n")
 
@@ -199,6 +219,31 @@ ggplot(pdp, aes(x, phat)) + geom_line(color = "firebrick", linewidth = 1) +
              labeller = as_labeller(c(o2L = "Supplemental O2 (L/min)", temp = "Admit temp (F)"))) +
   labs(x = NULL, y = "Average predicted P(severe)") +
   theme_minimal(base_size = 11)
+
+# Two-dimensional partial dependence: admission oxygen and temperature
+# together, to check whether the forest learns a joint effect instead of
+# two separate additive ones. We sweep both predictors over a grid,
+# substitute each pair of values into every training row, and average
+# the predicted probability, the same averaging as above but over two
+# predictors at once.
+o2_grid2 <- seq(min(tr1$o2L), quantile(tr1$o2L, .98), length.out = 25)
+temp_grid2 <- seq(quantile(tr1$temp, .02), quantile(tr1$temp, .98), length.out = 25)
+pdp2d <- expand.grid(o2L = o2_grid2, temp = temp_grid2)
+pdp2d$phat <- mapply(function(o2, tp) {
+  nd <- tr1[, X_cols]; nd$o2L <- o2; nd$temp <- tp
+  mean(predict(rf1, nd)$predictions[, "yes"])
+}, pdp2d$o2L, pdp2d$temp)
+ggplot(pdp2d, aes(o2L, temp, fill = phat)) +
+  geom_tile() +
+  scale_fill_viridis_c(name = "Average\nP(severe)") +
+  labs(x = "Supplemental O2 (L/min)", y = "Admit temp (F)",
+       title = "Two-dimensional partial dependence: O2 x temperature") +
+  theme_minimal(base_size = 11)
+# Predicted risk rises sharply once admission oxygen crosses about 3-4
+# L/min, at every admission temperature. A band of elevated risk near an
+# admission temperature of 99 degrees reaches its highest values only
+# once oxygen is above that same 3-4 L/min boundary: the two predictors
+# interact instead of acting additively.
 
 # SHAP for the training-set boosting model: each patient's predicted
 # log-odds decomposes into one additive contribution per predictor.
